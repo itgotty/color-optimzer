@@ -1,0 +1,73 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/Whiter/Whiter.csproj
+
+      - name: Build
+        # No /warnaserror yet: the codebase has never been compiled, so nullable
+        # warnings are expected on the first green build. Tighten this once the
+        # warning list is empty.
+        run: dotnet build src/Whiter/Whiter.csproj -c Release --no-restore
+
+      - name: Publish
+        run: >
+          dotnet publish src/Whiter/Whiter.csproj
+          -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -o dist
+
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/ColorOptimizer.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "WHITER_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+          "ColorOptimizer.exe SHA-256: $hash" | Tee-Object -FilePath dist/SHA256.txt
+          Write-Host "Published hash: $hash"
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColorOptimizer-win-x64
+          path: |
+            dist/ColorOptimizer.exe
+            dist/SHA256.txt
+          retention-days: 30
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ColorOptimizer.exe
+            dist/SHA256.txt
+          body: |
+            Color Optimizer ${{ github.ref_name }}
+
+            SHA-256 of ColorOptimizer.exe: `${{ env.WHITER_SHA256 }}`
+
+            Unsigned build. Windows will show "unknown publisher" — that is
+            expected, and the hash above is how you verify what you downloaded.
+            Upload it to VirusTotal yourself if you want a second opinion:
+            https://www.virustotal.com/gui/home/upload

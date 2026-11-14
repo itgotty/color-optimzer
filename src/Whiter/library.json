@@ -1,0 +1,112 @@
+﻿[
+  {
+    "id": "lib-dark-rooms",
+    "name": "Dark rooms",
+    "author": "Color Optimizer",
+    "tags": ["dark", "interior"],
+    "saturation": 160,
+    "vibrance": 40,
+    "hue": 0,
+    "contrast": 108,
+    "gamma": 1.25
+  },
+  {
+    "id": "lib-treelines",
+    "name": "Treelines",
+    "author": "Color Optimizer",
+    "tags": ["outdoor", "foliage"],
+    "saturation": 175,
+    "vibrance": 55,
+    "hue": 4,
+    "contrast": 106,
+    "gamma": 1.10
+  },
+  {
+    "id": "lib-night-maps",
+    "name": "Night maps",
+    "author": "Color Optimizer",
+    "tags": ["dark", "night"],
+    "saturation": 150,
+    "vibrance": 35,
+    "hue": 0,
+    "contrast": 104,
+    "gamma": 1.35
+  },
+  {
+    "id": "lib-snow-glare",
+    "name": "Snow glare",
+    "author": "Color Optimizer",
+    "tags": ["bright", "snow"],
+    "saturation": 120,
+    "vibrance": 10,
+    "hue": 0,
+    "contrast": 92,
+    "gamma": 0.85
+  },
+  {
+    "id": "lib-smoke-dust",
+    "name": "Smoke and dust",
+    "author": "Color Optimizer",
+    "tags": ["competitive", "contrast"],
+    "saturation": 190,
+    "vibrance": 60,
+    "hue": -6,
+    "contrast": 118,
+    "gamma": 1.05
+  },
+  {
+    "id": "lib-long-range",
+    "name": "Long range",
+    "author": "Color Optimizer",
+    "tags": ["competitive", "clarity"],
+    "saturation": 145,
+    "vibrance": 30,
+    "hue": 0,
+    "contrast": 115,
+    "gamma": 1.0
+  },
+  {
+    "id": "lib-bright-sky",
+    "name": "Bright sky",
+    "author": "Color Optimizer",
+    "tags": ["bright", "outdoor"],
+    "saturation": 125,
+    "vibrance": 15,
+    "hue": 0,
+    "contrast": 96,
+    "gamma": 0.9
+  },
+  {
+    "id": "lib-rust-clean",
+    "name": "Rust, clean",
+    "author": "Color Optimizer",
+    "tags": ["rust", "competitive", "outdoor"],
+    "saturation": 170,
+    "vibrance": 45,
+    "hue": 0,
+    "contrast": 110,
+    "gamma": 1.08
+  },
+  {
+    "id": "lib-cs2-flat",
+    "name": "CS2, flat",
+    "author": "Color Optimizer",
+    "tags": ["cs2", "competitive"],
+    "saturation": 155,
+    "vibrance": 25,
+    "hue": 0,
+    "contrast": 104,
+    "gamma": 1.0
+  },
+  {
+    "id": "lib-apex-pop",
+    "name": "Apex, pop",
+    "author": "Color Optimizer",
+    "tags": ["apex", "competitive", "vivid"],
+    "saturation": 205,
+    "vibrance": 55,
+    "hue": 2,
+    "contrast": 112,
+    "gamma": 1.05
+  }
+]

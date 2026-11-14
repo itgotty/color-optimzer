@@ -1,0 +1,713 @@
+<Window x:Class="Whiter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Color Optimizer"
+        Width="920" Height="680"
+        MinWidth="780" MinHeight="600"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        StateChanged="Window_StateChanged">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="34" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Title bar (custom chrome) ===== -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Background="{StaticResource SideBrush}"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Width="20" Height="20" VerticalAlignment="Center" Source="pack://application:,,,/Assets/whiter.png" />
+                    <TextBlock Text="Color Optimizer" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Button Style="{StaticResource ChromeButton}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+                        <Path Data="M3,8 H13" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.4"
+                              Width="16" Height="16" Stretch="Uniform" />
+                    </Button>
+                    <Button Style="{StaticResource ChromeButton}" Click="Maximize_Click" ToolTip="Maximize" AutomationProperties.Name="Maximize">
+                        <Path Data="M3,3 H13 V13 H3 Z" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.4"
+                              Width="13" Height="13" Stretch="Uniform" />
+                    </Button>
+                    <Button Style="{StaticResource CloseChromeButton}" Click="Close_Click" ToolTip="Close" AutomationProperties.Name="Close">
+                        <Path Data="M3,3 L13,13 M13,3 L3,13" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.4"
+                              Width="13" Height="13" Stretch="Uniform" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Sidebar ===== -->
+        <Border Grid.Column="0" Grid.Row="1" Background="{StaticResource SideBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="18,22,18,10">
+                    <TextBlock Text="Color Optimizer" FontSize="28" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Saturation to 300%" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                    <TextBlock Text="Every Game. Free forever." FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="18,0,18,20">
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="12,10" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="EffectStatusDot" Width="9" Height="9" Fill="{StaticResource GoodBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="EffectStatusText" Text="Effect: ON" FontSize="12.5" Foreground="{StaticResource TextBrush}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="BuildStampText" Text="v1.0.0" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,10" />
+                    <Button Content="Quit" Style="{StaticResource GhostButton}" Click="Quit_Click" />
+                </StackPanel>
+
+                <StackPanel Margin="10,0">
+                    <RadioButton x:Name="NavColor" GroupName="Nav" Style="{StaticResource NavButton}" Content="Color" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavPresets" GroupName="Nav" Style="{StaticResource NavButton}" Content="Looks" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavLibrary" GroupName="Nav" Style="{StaticResource NavButton}" Content="Library" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavCrosshair" GroupName="Nav" Style="{StaticResource NavButton}" Content="Crosshair" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavDarkBoost" GroupName="Nav" Style="{StaticResource NavButton}" Content="Dark Boost" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavDisplay" GroupName="Nav" Style="{StaticResource NavButton}" Content="Display" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavButton}" Content="About" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavSettings" GroupName="Nav" Style="{StaticResource NavButton}" Content="Settings" Checked="Nav_Checked" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Content ===== -->
+        <Grid Grid.Column="1" Grid.Row="1" Margin="26,24">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+
+                    <!-- ============ COLOR ============ -->
+                    <StackPanel x:Name="PanelColor">
+                        <TextBlock Text="Color" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="A saturation layer over your whole screen. Games stay untouched." Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Saturation" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="100% = unchanged. 300% = triple color." Style="{StaticResource HintText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="SaturationValueText" Grid.Column="1" Text="100%" Style="{StaticResource BigValue}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <Slider x:Name="SaturationSlider"
+                                        Minimum="100" Maximum="300"
+                                        Value="100"
+                                        SmallChange="1" LargeChange="10"
+                                        Style="{StaticResource AccentSlider}"
+                                        Margin="0,14,0,0"
+                                        ValueChanged="SaturationSlider_ValueChanged" />
+                                <Grid Margin="0,10,0,0">
+                                    <TextBlock Text="100%" Style="{StaticResource HintText}" HorizontalAlignment="Left" />
+                                    <TextBlock Text="200%" Style="{StaticResource HintText}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="300%" Style="{StaticResource HintText}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <Button x:Name="ResetSaturationButton" Content="Neutral (100%)" Style="{StaticResource GhostButton}" Click="ResetSaturation_Click" />
+                                    <Button x:Name="CompareButton" Content="Show original"
+                                            Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                            Padding="12,7,12,7" FontSize="12.5"
+                                            Click="CompareButton_Click"
+                                            ToolTip="Shows the untouched screen so you can compare." />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Digital Vibrance" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock x:Name="VibranceHintText" Text="" Style="{StaticResource HintText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="VibranceValueText" Grid.Column="1" Text="0" Style="{StaticResource BigValue}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <Slider x:Name="VibranceSlider"
+                                        Minimum="0" Maximum="100" Value="0"
+                                        SmallChange="1" LargeChange="10"
+                                        Style="{StaticResource AccentSlider}"
+                                        Margin="0,14,0,0"
+                                        ValueChanged="VibranceSlider_ValueChanged" />
+                                <Grid Margin="0,10,0,0">
+                                    <TextBlock Text="0" Style="{StaticResource HintText}" HorizontalAlignment="Left" />
+                                    <TextBlock x:Name="VibranceMaxLabel" Text="100" Style="{StaticResource HintText}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock x:Name="VibranceEffectiveText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Fine tune" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="Hue, contrast and gamma on top of saturation and vibrance." Style="{StaticResource HintText}" />
+                                    </StackPanel>
+                                    <Button x:Name="ResetFineTuneButton" Content="Reset" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="ResetFineTune_Click" />
+                                </Grid>
+
+                                <Grid Margin="0,16,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Hue" VerticalAlignment="Center" />
+                                    <Slider x:Name="HueSlider" Grid.Column="1" Minimum="-180" Maximum="180" Value="0" SmallChange="1" LargeChange="15" Style="{StaticResource AccentSlider}" ValueChanged="HueSlider_ValueChanged" />
+                                    <TextBlock x:Name="HueValueText" Grid.Column="2" Width="56" TextAlignment="Right" Text="0°" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Contrast" VerticalAlignment="Center" />
+                                    <Slider x:Name="ContrastSlider" Grid.Column="1" Minimum="50" Maximum="200" Value="100" SmallChange="1" LargeChange="10" Style="{StaticResource AccentSlider}" ValueChanged="ContrastSlider_ValueChanged" />
+                                    <TextBlock x:Name="ContrastValueText" Grid.Column="2" Width="56" TextAlignment="Right" Text="100%" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Gamma" VerticalAlignment="Center" />
+                                    <Slider x:Name="GammaSlider" Grid.Column="1" Minimum="0.5" Maximum="2.5" Value="1.0" SmallChange="0.01" LargeChange="0.1" Style="{StaticResource AccentSlider}" ValueChanged="GammaSlider_ValueChanged" />
+                                    <TextBlock x:Name="GammaValueText" Grid.Column="2" Width="56" TextAlignment="Right" Text="1.00" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Live preview" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="The same math applied to sample colors. Your screen is filtered in real time." Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <TextBlock Text="Original" Style="{StaticResource LabelText}" />
+                                <StackPanel x:Name="PreviewOriginal" Orientation="Horizontal" Margin="0,6,0,0" />
+                                <TextBlock Text="Color Optimizer" Style="{StaticResource LabelText}" Margin="0,10,0,0" />
+                                <StackPanel x:Name="PreviewFiltered" Orientation="Horizontal" Margin="0,6,0,0" />
+                                <TextBlock x:Name="PreviewNoteText" Style="{StaticResource HintText}" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="FullscreenHintBorder" Background="{StaticResource AccentSoftBrush}" CornerRadius="10" Padding="16,12" Margin="0,14,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#x2139;" FontSize="16" Foreground="#B9A5FF" VerticalAlignment="Center" />
+                                <TextBlock x:Name="FullscreenHintText"
+                                           Text="Works in Windowed, Borderless and Windowed Fullscreen. True exclusive fullscreen bypasses the desktop compositor."
+                                           Foreground="#D8D2FF" TextWrapping="Wrap" Margin="10,0,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ LOOKS (PRESETS) ============ -->
+                    <StackPanel x:Name="PanelPresets" Visibility="Collapsed">
+                        <TextBlock Text="Looks" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Save your colour settings as a look, bind a look to a game, and Color Optimizer switches when that game starts."
+                                   Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Save the current settings as a look" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Everything on the Color tab — saturation, vibrance, hue, contrast, gamma — becomes one look."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewPresetName" Style="{StaticResource DarkTextBox}" Grid.Column="0" />
+                                    <Button Content="Save look" Style="{StaticResource PrimaryButton}" Grid.Column="1" Margin="10,0,0,0" Click="CreatePreset_Click" />
+                                </Grid>
+                                <TextBlock x:Name="PresetCreateStatus" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Bind a look to a game" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Use the process name, for example RustClient.exe. Paths are accepted too — they are reduced to the file name."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="BindPresetCombo" Style="{StaticResource DarkComboBox}" Grid.Column="0" Margin="0,0,10,0" />
+                                    <TextBox x:Name="BindProcessBox" Style="{StaticResource DarkTextBox}" Grid.Column="1" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Content="Bind" Style="{StaticResource GhostButton}" Click="BindProcess_Click" />
+                                        <Button Content="Unbind" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="UnbindProcess_Click" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="BindStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Your looks" Style="{StaticResource SectionTitle}" />
+                                    <Button x:Name="ToggleLooksButton" Content="Hide" Style="{StaticResource GhostButton}" Padding="10,4" FontSize="12" HorizontalAlignment="Right" Click="ToggleLooks_Click" />
+                                </Grid>
+                                <TextBlock Text="The seven built-in looks ship with Color Optimizer and cannot be deleted — duplicate one to make it yours."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <StackPanel x:Name="PresetsListNode" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ LIBRARY ============ -->
+                    <StackPanel x:Name="PanelLibrary" Visibility="Collapsed">
+                        <TextBlock Text="Library" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Your installed games. Pick one, save your current look for it, and Color Optimizer switches to that look while the game runs - and back afterwards."
+                                   Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Your games" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="Detected from Steam, Epic and GOG. Click a game to select it, then save, apply or remove its look."
+                                                   Style="{StaticResource HintText}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <Button Content="Rescan" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RescanGames_Click" />
+                                </Grid>
+                                <StackPanel x:Name="GamesListNode" Margin="0,14,0,0" />
+                                <TextBlock x:Name="GamesStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ CROSSHAIR ============ -->
+                    <StackPanel x:Name="PanelCrosshair" Visibility="Collapsed">
+                        <TextBlock Text="Crosshair" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="A click-through overlay centred on your primary screen. It sits above borderless and windowed games; exclusive fullscreen cannot be covered by any external window."
+                                   Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Enable crosshair" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="CrosshairEnable" Style="{StaticResource SwitchStyle}" Content="Show overlay"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Checked="CrosshairToggle_Changed" Unchecked="CrosshairToggle_Changed" />
+                                </Grid>
+                                <TextBlock x:Name="CrosshairStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Shape" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Style" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="CrosshairStyleCombo" Grid.Column="1" Style="{StaticResource DarkComboBox}" SelectionChanged="CrosshairStyle_Changed" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Size" VerticalAlignment="Center" />
+                                    <Slider x:Name="CrosshairSizeSlider" Grid.Column="1" Minimum="1" Maximum="100" Value="12"
+                                            SmallChange="1" LargeChange="4"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="CrosshairSlider_Changed" />
+                                    <TextBlock x:Name="CrosshairSizeText" Grid.Column="2" TextAlignment="Right" Text="12 px" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Opacity" VerticalAlignment="Center" />
+                                    <Slider x:Name="CrosshairOpacitySlider" Grid.Column="1" Minimum="0" Maximum="100" Value="100"
+                                            SmallChange="1" LargeChange="10"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="CrosshairSlider_Changed" />
+                                    <TextBlock x:Name="CrosshairOpacityText" Grid.Column="2" TextAlignment="Right" Text="100%" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Colour" VerticalAlignment="Center" />
+                                    <TextBox x:Name="CrosshairColorBox" Grid.Column="1" Style="{StaticResource DarkTextBox}"
+                                             TextChanged="CrosshairColor_Changed" />
+                                    <Border x:Name="CrosshairColorSwatch" Grid.Column="2" Width="38" Height="38" CornerRadius="8"
+                                            Margin="10,0,0,0" Background="#00FF66" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <TextBlock Text="Outline" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="CrosshairOutline" Style="{StaticResource SwitchStyle}" Content="Dark halo"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Checked="CrosshairToggle_Changed" Unchecked="CrosshairToggle_Changed" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Offset" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Nudge the crosshair off the exact centre. Negative values move it up or left."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Horizontal" VerticalAlignment="Center" />
+                                    <Slider x:Name="CrosshairOffsetXSlider" Grid.Column="1" Minimum="-100" Maximum="100" Value="0"
+                                            SmallChange="1" LargeChange="5"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="CrosshairSlider_Changed" />
+                                    <TextBlock x:Name="CrosshairOffsetXText" Grid.Column="2" TextAlignment="Right" Text="0" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Vertical" VerticalAlignment="Center" />
+                                    <Slider x:Name="CrosshairOffsetYSlider" Grid.Column="1" Minimum="-100" Maximum="100" Value="0"
+                                            SmallChange="1" LargeChange="5"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="CrosshairSlider_Changed" />
+                                    <TextBlock x:Name="CrosshairOffsetYText" Grid.Column="2" TextAlignment="Right" Text="0" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Picture crosshair" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Only used by the Picture style. A transparent PNG works best."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,10" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Choose PNG…" Style="{StaticResource GhostButton}" Click="CrosshairBrowse_Click" />
+                                    <TextBlock x:Name="CrosshairPictureText" Text="No file selected." Style="{StaticResource HintText}"
+                                               VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </StackPanel>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Toggle hotkey" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="CrosshairHotkeyCombo" Grid.Column="1" Style="{StaticResource DarkComboBox}"
+                                              SelectionChanged="CrosshairHotkey_Changed" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ DARK BOOST ============ -->
+                    <StackPanel x:Name="PanelDarkBoost" Visibility="Collapsed">
+                        <TextBlock Text="Dark Boost" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Hold a key to brighten the screen, release to restore it. Off by default."
+                                   Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Background="#3A1D1D" BorderBrush="#7A2E2E" BorderThickness="1" CornerRadius="12" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Text="⚠  Dark Boost can get you banned." FontSize="15" FontWeight="SemiBold" Foreground="#FFB4B4" />
+                                <TextBlock Foreground="#F0C9C9" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20"
+                                           Text="Some games, Rust included, ban players who see in the dark. It mostly happens when another player reports you. Color Optimizer never touches the game — the ban risk is yours." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Enable Dark Boost" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="DarkBoostEnable" Style="{StaticResource SwitchStyle}" Content="On"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Checked="DarkBoostToggle_Changed" Unchecked="DarkBoostToggle_Changed" />
+                                </Grid>
+                                <TextBlock x:Name="DarkBoostStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Strength" VerticalAlignment="Center" />
+                                    <Slider x:Name="DarkBoostStrengthSlider" Grid.Column="1" Minimum="1" Maximum="10" Value="5"
+                                            SmallChange="1" LargeChange="1"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="DarkBoostSlider_Changed" />
+                                    <TextBlock x:Name="DarkBoostStrengthText" Grid.Column="2" TextAlignment="Right" Text="5" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="64" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Shadow lift" VerticalAlignment="Center" />
+                                    <Slider x:Name="DarkBoostBlackLevelSlider" Grid.Column="1" Minimum="0" Maximum="50" Value="0"
+                                            SmallChange="1" LargeChange="10"
+                                            Style="{StaticResource AccentSlider}" ValueChanged="DarkBoostBlackLevel_Changed" />
+                                    <TextBlock x:Name="DarkBoostBlackLevelText" Grid.Column="2" TextAlignment="Right" Text="0" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Tint" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="DarkBoostTintCombo" Grid.Column="1" Style="{StaticResource DarkComboBox}"
+                                              SelectionChanged="DarkBoostTint_Changed" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Hold key" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="DarkBoostHotkeyCombo" Grid.Column="1" Style="{StaticResource DarkComboBox}"
+                                              SelectionChanged="DarkBoostHotkey_Changed" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Always on" VerticalAlignment="Center" />
+                                        <TextBlock Text="Holds the boost permanently, no key needed." Style="{StaticResource HintText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="DarkBoostAlwaysOn" Style="{StaticResource SwitchStyle}" Content="On"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Checked="DarkBoostAlwaysOn_Changed" Unchecked="DarkBoostAlwaysOn_Changed" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Saturation on top" VerticalAlignment="Center" />
+                                        <TextBlock Text="Keeps colours saturated while the boost brightens the screen." Style="{StaticResource HintText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="DarkBoostSaturationOnTop" Style="{StaticResource SwitchStyle}" Content="On"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              Checked="DarkBoostSaturationOnTop_Changed" Unchecked="DarkBoostSaturationOnTop_Changed" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ SETTINGS ============ -->
+                    <StackPanel x:Name="PanelSettings" Visibility="Collapsed">
+                        <TextBlock Text="Settings" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Choose what appears in the sidebar. Settings itself always stays, otherwise you could not get back here."
+                                   Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Sidebar sections" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Unchecked sections are hidden from the list on the left. Your colour and game data is not affected."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <StackPanel x:Name="SectionsListNode" />
+                                <TextBlock x:Name="SectionsStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Donate" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Color Optimizer is free. If it helps you, you can support it with crypto. Click Copy to copy an address."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="50" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="BTC" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <TextBox Grid.Column="1" Text="bc1qpcl2lsnkhktfsuqrd0h9t04um8utmeghqgfr9q" IsReadOnly="True"
+                                             Background="Transparent" BorderThickness="0" Foreground="White" VerticalAlignment="Center" />
+                                    <Button Grid.Column="2" Content="Copy" Style="{StaticResource GhostButton}"
+                                            Tag="bc1qpcl2lsnkhktfsuqrd0h9t04um8utmeghqgfr9q" Click="DonateCopy_Click" />
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="50" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="ETH" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <TextBox Grid.Column="1" Text="0x6DfdD93CA056a91825617F9f447BF51D147E51c1" IsReadOnly="True"
+                                             Background="Transparent" BorderThickness="0" Foreground="White" VerticalAlignment="Center" />
+                                    <Button Grid.Column="2" Content="Copy" Style="{StaticResource GhostButton}"
+                                            Tag="0x6DfdD93CA056a91825617F9f447BF51D147E51c1" Click="DonateCopy_Click" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="50" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="LTC" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <TextBox Grid.Column="1" Text="LQF8BfwbWYGA9gsdS3daN2fNhHzHeYxt6G" IsReadOnly="True"
+                                             Background="Transparent" BorderThickness="0" Foreground="White" VerticalAlignment="Center" />
+                                    <Button Grid.Column="2" Content="Copy" Style="{StaticResource GhostButton}"
+                                            Tag="LQF8BfwbWYGA9gsdS3daN2fNhHzHeYxt6G" Click="DonateCopy_Click" />
+                                </Grid>
+                                <TextBlock x:Name="DonateStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- ============ DISPLAY ============ -->
+                    <StackPanel x:Name="PanelDisplay" Visibility="Collapsed">
+                        <TextBlock Text="Display" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Resolution, refresh rate and HDR — with stretched 4:3 presets for shooters." Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Resolution" Style="{StaticResource LabelText}" />
+                                        <ComboBox x:Name="ResolutionCombo" Style="{StaticResource DarkComboBox}" Margin="0,6,0,0" SelectionChanged="ResolutionCombo_SelectionChanged" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="Refresh rate" Style="{StaticResource LabelText}" />
+                                        <ComboBox x:Name="RefreshCombo" Style="{StaticResource DarkComboBox}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,18,0,0">
+                                    <TextBlock Text="HDR" Style="{StaticResource LabelText}" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="HdrToggle" Style="{StaticResource SwitchStyle}" Content="High dynamic range" HorizontalAlignment="Right" Click="HdrToggle_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Stretched 4:3 presets" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Pick a resolution, then choose how hard it is stretched. Full Screen scaling with Aspect Ratio off." Style="{StaticResource HintText}" Margin="0,4,0,12" />
+                                <StackPanel x:Name="StretchPresetsPanel" />
+                                <TextBlock Text="Your driver decides which modes exist. If one is refused, the previous mode is restored and the reason is shown." Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="ApplyDisplayButton" Content="Apply" Style="{StaticResource PrimaryButton}" Click="ApplyDisplay_Click" />
+                                    <Button Content="Reset to default" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="ResetDisplay_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="DisplayStatusText" Style="{StaticResource HintText}" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ ABOUT ============ -->
+                    <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
+                        <TextBlock Text="Trust &amp; Transparency" FontSize="26" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="What this app does, and what it deliberately does not do." Style="{StaticResource HintText}" Margin="0,2,0,18" />
+
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="VirusTotal" Style="{StaticResource SectionTitle}" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0">
+                                    <Run Text="Upload the current build to scan it: " />
+                                    <Hyperlink NavigateUri="https://www.virustotal.com/gui/home/upload" RequestNavigate="OnRequestNavigate">virustotal.com</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Text="Nothing is uploaded automatically. Use the self-test below if you want to check what reaches the screen." Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Display self-test" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Measures whether the colour layer actually reaches the screen: captures the desktop, applies a known matrix, captures again and compares. The screen flickers briefly while it runs."
+                                           Style="{StaticResource HintText}" Margin="0,4,0,10" />
+                                <Button Content="Run self-test" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="RunSelfTest_Click" />
+                                <TextBox x:Name="SelfTestBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                         FontFamily="Consolas" FontSize="11.5" Height="240" Margin="0,12,0,0"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                         Background="{StaticResource SurfaceAltBrush}" Foreground="{StaticResource TextBrush}"
+                                         BorderBrush="{StaticResource OutlineBrush}" BorderThickness="1" Padding="10,8" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="How it works" Style="{StaticResource SectionTitle}" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="22">
+                                    <Run Text="&#x2022; Magnification API: " FontWeight="SemiBold" /><Run Text="Color Optimizer asks Windows to draw a color transform over everything on screen. This is a documented, built-in Windows feature." />
+                                    <LineBreak />
+                                    <Run Text="&#x2022; No game interaction: " FontWeight="SemiBold" /><Run Text="Color Optimizer never opens your game, never reads or writes its memory, and never modifies game files." />
+                                    <LineBreak />
+                                    <Run Text="&#x2022; No memory access: " FontWeight="SemiBold" /><Run Text="There is no injection, no overlay hooked into the game, and no reading of other processes." />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Why does Windows say 'unknown publisher'?" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Color Optimizer is not code-signed yet. Code-signing certificates cost money; until sponsors cover one, Windows shows a SmartScreen warning. The app runs no installer service, no background daemon and makes no network connections." Style="{StaticResource HintText}" />
+                            </StackPanel>
+                        </Border>
+
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Version" Style="{StaticResource SectionTitle}" />
+                                <TextBlock x:Name="VersionText" Text="Color Optimizer 1.0.0" Style="{StaticResource HintText}" />
+                                <TextBlock x:Name="VersionBuildText" Text="" Style="{StaticResource HintText}" />
+                                <TextBlock Text="Windows 10 &amp; 11 · Free forever · No account · No card" Style="{StaticResource HintText}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

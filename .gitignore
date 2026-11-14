@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+*.suo
+
+# Versioned build archive (binary output, not source)
+build/
+dist/

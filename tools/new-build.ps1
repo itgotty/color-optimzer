@@ -1,0 +1,111 @@
+<#
+.SYNOPSIS
+    Publishes Color Optimizer and files the result as the next versioned build folder.
+
+.DESCRIPTION
+    Every run produces a self-contained snapshot:
+
+        build\v1\
+        build\v2\
+        build\v3\   ...
+
+    The next number is chosen automatically by scanning for the highest existing
+    vN. Nothing is overwritten — an older build stays exactly as it was, which is
+    the whole point of an archive.
+
+    Each folder also gets a build-info.txt with the timestamp and the SHA-256 of
+    ColorOptimizer.dll (the file that actually contains the code; the .exe is only the
+    launcher stub in this publish mode).
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\new-build.ps1
+#>
+
+param(
+    [string]$Root = (Split-Path -Parent $PSScriptRoot)
+)
+
+$ErrorActionPreference = 'Stop'
+
+$project = Join-Path $Root 'src\Whiter\Whiter.csproj'
+$dist = Join-Path $Root 'dist'
+$builds = Join-Path $Root 'build'
+
+if (-not (Test-Path $project)) {
+    throw "Project not found: $project"
+}
+
+# The build number becomes the version the app reports, so "build\v14" and
+# the stamp inside the app cannot drift apart.
+$next = 1
+$candidates = @(Get-ChildItem $builds -Directory | Where-Object { $_.Name -ne 'old' }) + `
+    @(Get-ChildItem (Join-Path $builds 'old') -Directory -ErrorAction SilentlyContinue)
+
+foreach ($dir in $candidates) {
+    if ($dir.Name -match '^v(\d+)$') {
+        $n = [int]$Matches[1]
+        if ($n -ge $next) { $next = $n + 1 }
+    }
+}
+$appVersion = "1.$next.0"
+
+# Start from an empty dist so leftovers from older builds (like the former
+# Whiter.exe/Whiter.dll) never end up in a new build folder.
+if (Test-Path $dist) {
+    Get-ChildItem $dist -Force | Remove-Item -Recurse -Force
+}
+
+Write-Host 'Publishing...'
+& dotnet publish $project -c Release -o $dist -p:Version=$appVersion | Out-Host
+
+if ($LASTEXITCODE -ne 0) {
+    throw "dotnet publish failed with exit code $LASTEXITCODE"
+}
+
+New-Item -ItemType Directory -Path $builds -Force | Out-Null
+
+
+$target = Join-Path $builds ('v' + $next)
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+
+# robocopy: codes 0-7 are success, 8+ are real failures.
+& robocopy $dist $target /E /NFL /NDL /NJH /NJS /R:1 /W:1 | Out-Null
+if ($LASTEXITCODE -ge 8) {
+    throw "robocopy failed with exit code $LASTEXITCODE"
+}
+
+# Old builds are archived: only the newest stays in build\, the rest goes to
+# build\old\, so the folder always shows one current build.
+$oldDir = Join-Path $builds 'old'
+New-Item -ItemType Directory -Path $oldDir -Force | Out-Null
+
+foreach ($dir in (Get-ChildItem $builds -Directory | Where-Object { $_.Name -match '^v(\d+)$' })) {
+    if ($dir.FullName -eq $target) { continue }
+
+    $dest = Join-Path $oldDir $dir.Name
+    if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+    Move-Item -LiteralPath $dir.FullName -Destination $dest
+    Write-Host "archived $($dir.Name) -> build\old"
+}
+$dll = Join-Path $target 'ColorOptimizer.dll'
+$hash = (Get-FileHash $dll -Algorithm SHA256).Hash
+
+$info = @(
+    "Color Optimizer build v$next"
+    "Created: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    "ColorOptimizer.dll SHA-256: $hash"
+    ""
+    "Run ColorOptimizer.exe from this folder. The whole folder is the app:"
+    "ColorOptimizer.exe needs ColorOptimizer.dll, ColorOptimizer.deps.json, ColorOptimizer.runtimeconfig.json"
+    "and library.json beside it."
+) -join "`r`n"
+
+Set-Content -Path (Join-Path $target 'build-info.txt') -Value $info -Encoding UTF8
+
+$size = [math]::Round(((Get-ChildItem $target -Recurse -File | Measure-Object Length -Sum).Sum / 1MB), 1)
+
+Write-Host ''
+Write-Host "Build v$next ready"
+Write-Host ("  folder : {0}" -f $target)
+Write-Host ("  size   : {0} MB" -f $size)
+Write-Host ("  sha256 : {0}" -f $hash)
