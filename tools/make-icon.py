@@ -1,7 +1,7 @@
 """Generates the Color Optimizer app icon: a white "W" on a black-blue tile.
 
 Run with the bundled Python:
-    python tools/make-icon.py "src/Whiter/Assets/whiter.ico"
+    python tools/make-icon.py "src/ColorOptimizer/Assets/coloroptimizer.ico"
 
 Pillow renders every size from one 1024 px master, so the 16 px tray icon stays
 legible instead of being a blind downscale of a 256 px image.
@@ -71,7 +71,7 @@ def build_master() -> Image.Image:
 
 
 def main() -> int:
-    target = Path(sys.argv[1] if len(sys.argv) > 1 else "src/Whiter/Assets/whiter.ico")
+    target = Path(sys.argv[1] if len(sys.argv) > 1 else "src/ColorOptimizer/Assets/coloroptimizer.ico")
     target.parent.mkdir(parents=True, exist_ok=True)
 
     master = build_master()

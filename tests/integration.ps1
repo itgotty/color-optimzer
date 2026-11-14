@@ -1,15 +1,15 @@
 <#
 .SYNOPSIS
-    End-to-end checks that need the real Whiter.exe process, not just the
+    End-to-end checks that need the real ColorOptimizer.exe process, not just the
     libraries.
 
 .DESCRIPTION
     The smoke tests cover logic and single APIs. This script covers what only
-    exists once the window is up: the crosshair window, the phone listener, and
+    exists once the window is up: the crosshair window and
     the preset activator driven by a real process starting and exiting.
 
-    Every check runs against a throwaway data directory via WHITER_DATA_DIR, so
-    the real %APPDATA%\Whiter is never touched.
+    Every check runs against a throwaway data directory via COLOROPTIMIZER_DATA_DIR, so
+    the real %APPDATA%\ColorOptimizer is never touched.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tests\integration.ps1
@@ -18,7 +18,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $root 'src\Whiter\bin\Release\net8.0-windows\Whiter.exe'
+$exe = Join-Path $root 'src\ColorOptimizer\bin\Release\net8.0-windows\ColorOptimizer.exe'
 $script:failures = 0
 
 function Check([string]$name, [bool]$condition, [string]$detail) {
@@ -45,23 +45,22 @@ function Read-Settings([string]$dir) {
 }
 
 if (-not (Test-Path $exe)) {
-    throw 'Build first: dotnet build src/Whiter/Whiter.csproj -c Release'
+    throw 'Build first: dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release'
 }
 
 # ---------------------------------------------------------------- scenario 1 --
-Write-Host 'Start-up with phone control and crosshair enabled'
+Write-Host 'Start-up with the crosshair enabled'
 
 $dir = New-TestData @'
 {
   "SchemaVersion": 2, "SaturationPercent": 150, "EffectEnabled": true, "FirstRunCompleted": true,
   "Presets": [],
   "Crosshair": { "Enabled": true, "Style": "Cross", "Size": 20, "Color": "#00FF66", "Opacity": 90, "Outline": true, "Hotkey": "None" },
-  "DarkBoost": { "Enabled": false },
-  "Phone": { "Enabled": true, "Port": 0 }
+  "DarkBoost": { "Enabled": false }
 }
 '@
 
-$env:WHITER_DATA_DIR = $dir
+$env:COLOROPTIMIZER_DATA_DIR = $dir
 $app = Start-Process -FilePath $exe -PassThru
 
 try {
@@ -71,13 +70,6 @@ try {
     Check 'the app is still running after 8 s' (-not $app.HasExited) ''
     Check 'no unhandled exception was logged' (-not (Test-Path (Join-Path $dir 'error.log'))) ''
 
-    $saved = Read-Settings $dir
-    Check 'the phone listener persisted its port' ($saved.Phone.Port -gt 0) ('port ' + $saved.Phone.Port)
-
-    if ($saved.Phone.Port -gt 0) {
-        $code = & curl.exe -s -o NUL -w "%{http_code}" --max-time 5 ('http://127.0.0.1:' + $saved.Phone.Port + '/')
-        Check 'the listener refuses a request without a token' ($code -eq '401') ('HTTP ' + $code)
-    }
 
     Add-Type -TypeDefinition @'
 using System;
@@ -106,12 +98,12 @@ public static class WinQuery {
 '@ -ErrorAction SilentlyContinue
 
     $titles = [WinQuery]::Titles([uint32]$app.Id)
-    Check 'the main window is up' ($titles -contains 'Whiter') ($titles -join ', ')
-    Check 'the crosshair overlay window is up' ($titles -contains 'Whiter Crosshair') ($titles -join ', ')
+    Check 'the main window is up' ($titles -contains 'Color Optimizer') ($titles -join ', ')
+    Check 'the crosshair overlay window is up' ($titles -contains 'Color Optimizer Crosshair') ($titles -join ', ')
 }
 finally {
     if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
-    Remove-Item Env:\WHITER_DATA_DIR -ErrorAction SilentlyContinue
+    Remove-Item Env:\COLOROPTIMIZER_DATA_DIR -ErrorAction SilentlyContinue
 }
 
 # ---------------------------------------------------------------- scenario 2 --
@@ -127,12 +119,11 @@ $dir = New-TestData @'
       "Contrast": 100, "Gamma": 1.0, "Processes": [ "cmd.exe" ], "BuiltIn": false, "Tags": [] }
   ],
   "Crosshair": { "Enabled": false, "Hotkey": "None" },
-  "DarkBoost": { "Enabled": false },
-  "Phone": { "Enabled": false, "Port": 0 }
+  "DarkBoost": { "Enabled": false }
 }
 '@
 
-$env:WHITER_DATA_DIR = $dir
+$env:COLOROPTIMIZER_DATA_DIR = $dir
 $app = Start-Process -FilePath $exe -PassThru
 $child = $null
 
@@ -160,7 +151,7 @@ try {
 finally {
     if ($child -and -not $child.HasExited) { Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue }
     if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
-    Remove-Item Env:\WHITER_DATA_DIR -ErrorAction SilentlyContinue
+    Remove-Item Env:\COLOROPTIMIZER_DATA_DIR -ErrorAction SilentlyContinue
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 }
 

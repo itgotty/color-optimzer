@@ -27,7 +27,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$project = Join-Path $Root 'src\Whiter\Whiter.csproj'
+$project = Join-Path $Root 'src\ColorOptimizer\ColorOptimizer.csproj'
 $dist = Join-Path $Root 'dist'
 $builds = Join-Path $Root 'build'
 
@@ -74,21 +74,14 @@ if ($LASTEXITCODE -ge 8) {
     throw "robocopy failed with exit code $LASTEXITCODE"
 }
 
-# Old builds are archived: only the newest stays in build\, the rest goes to
-# build\old\, so the folder always shows one current build.
-$oldDir = Join-Path $builds 'old'
-New-Item -ItemType Directory -Path $oldDir -Force | Out-Null
-
-foreach ($dir in (Get-ChildItem $builds -Directory | Where-Object { $_.Name -match '^v(\d+)$' })) {
-    if ($dir.FullName -eq $target) { continue }
-
-    $dest = Join-Path $oldDir $dir.Name
-    if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
-    Move-Item -LiteralPath $dir.FullName -Destination $dest
-    Write-Host "archived $($dir.Name) -> build\old"
-}
+# The hash identifies the code, so it is taken from the copy in the build folder
+# and compared with the one that was just published. The two must be identical.
 $dll = Join-Path $target 'ColorOptimizer.dll'
 $hash = (Get-FileHash $dll -Algorithm SHA256).Hash
+$distHash = (Get-FileHash (Join-Path $dist 'ColorOptimizer.dll') -Algorithm SHA256).Hash
+if ($hash -ne $distHash) {
+    throw "SHA-256 mismatch between dist and build\v${next}: $distHash vs $hash"
+}
 
 $info = @(
     "Color Optimizer build v$next"
@@ -102,6 +95,25 @@ $info = @(
 
 Set-Content -Path (Join-Path $target 'build-info.txt') -Value $info -Encoding UTF8
 
+# Old builds are archived: only the newest stays in build\, the rest goes to
+# build\old\, so the folder always shows one current build. A build that is still
+# running cannot be moved; that is reported, not fatal, and is retried next time.
+$oldDir = Join-Path $builds 'old'
+New-Item -ItemType Directory -Path $oldDir -Force | Out-Null
+
+foreach ($dir in (Get-ChildItem $builds -Directory | Where-Object { $_.Name -match '^v(\d+)$' })) {
+    if ($dir.FullName -eq $target) { continue }
+
+    $dest = Join-Path $oldDir $dir.Name
+    try {
+        if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+        Move-Item -LiteralPath $dir.FullName -Destination $dest -ErrorAction Stop
+        Write-Host "archived $($dir.Name) -> build\old"
+    }
+    catch {
+        Write-Warning "could not archive $($dir.Name) (is it still running?): $($_.Exception.Message)"
+    }
+}
 $size = [math]::Round(((Get-ChildItem $target -Recurse -File | Measure-Object Length -Sum).Sum / 1MB), 1)
 
 Write-Host ''

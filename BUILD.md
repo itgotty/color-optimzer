@@ -10,15 +10,15 @@
 ## Build
 
 ```powershell
-dotnet build src/Whiter/Whiter.csproj -c Release
+dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
 ```
 
-Output: `src/Whiter/bin/Release/net8.0-windows/ColorOptimizer.exe`
+Output: `src/ColorOptimizer/bin/Release/net8.0-windows/ColorOptimizer.exe`
 
 ## Run
 
 ```powershell
-dotnet run --project src/Whiter/Whiter.csproj
+dotnet run --project src/ColorOptimizer/ColorOptimizer.csproj
 ```
 
 or launch the built executable directly.
@@ -26,7 +26,7 @@ or launch the built executable directly.
 ## Publish a distributable
 
 ```powershell
-dotnet publish src/Whiter/Whiter.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+dotnet publish src/ColorOptimizer/ColorOptimizer.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 ```
 
 `--self-contained false` requires the .NET 8 Desktop Runtime on the target

@@ -21,7 +21,6 @@ Updated after the first successful build. Numbers here come from
 | 6 | Crosshair overlay | ✅ | ✅ | ✅ | partial — window verified visible with click-through styles; not over a game |
 | 7 | Library of looks | ✅ | ✅ | ✅ | ✅ curated looks + **installed-game detection** verified end-to-end |
 | 8 | Share codes | ✅ | ✅ | ✅ | ✅ round-trip, tamper, look-alike tested |
-| 9 | Phone control | ✅ | ✅ | ✅ | partial — listener + token proven in the running app, QR proven; no physical phone |
 | 10 | Dark Boost | ✅ | ✅ | ✅ | partial — state machine and ramp verified; a real keystroke is not |
 | 11 | UI/UX behaviour | ✅ | partial | ✅ | ❌ perceptual |
 | 12 | Trust & transparency | ✅ | ✅ | ✅ | ✅ hash computed and matches the build |
@@ -55,9 +54,7 @@ Updated after the first successful build. Numbers here come from
 | Brief | What was built | Why |
 | --- | --- | --- |
 | Base64URL share codes | Crockford Base32 | Look-alike tolerance cannot work in Base64URL (see above) |
-| QRCoder for phone pairing | ~200 lines of own QR encoder (byte mode, level L, versions 1–10) | Package restore impossible offline; an own encoder is testable and removes a dependency |
 | WMI / WinEventHook game detection | 2 s process-name poll | Avoids the `System.Management` dependency and misses fewer cases |
-| `HttpListener` for phone control | Hand-written `TcpListener` HTTP/WebSocket | `HttpListener` needs a URL ACL or admin; the manifest is `asInvoker` |
 | Gamma via the colour matrix | `SetDeviceGammaRamp` LUT | A 5×5 matrix is linear and physically cannot bend midtones |
 | Library thumbnails as PNGs | Generated gradients | Shipping images that claim to show a look would be fabrication |
 
@@ -77,9 +74,6 @@ Updated after the first successful build. Numbers here come from
 
 1. **Interactive acceptance pass.** Walk `PHASE1-ACCEPTANCE.md` with a game in
    borderless mode. This is the only way the remaining ❌ rows move.
-2. **Phone control on real devices.** It is the least trustworthy code in the
-   project — a hand-written WebSocket implementation that has never sent a byte.
-3. **QR code** once package restore is possible.
 4. **Installer run** on a clean VM to confirm it produces a working install.
 5. **NVAPI check on an NVIDIA machine** — the function IDs are from the public
    NVAPI surface but were never exercised against a driver.

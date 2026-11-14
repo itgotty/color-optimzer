@@ -1,0 +1,59 @@
+<Window x:Class="ColorOptimizer.Views.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Color Optimizer"
+        Width="540" Height="600"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI">
+    <Grid Margin="32,26">
+        <StackPanel>
+            <TextBlock Text="Welcome to Color Optimizer" FontSize="26" FontWeight="Bold" Foreground="White" />
+            <TextBlock Text="Saturation to 300%. Every Game. Free forever." Style="{StaticResource HintText}" Margin="0,4,0,18" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Detected GPU" Style="{StaticResource LabelText}" />
+                    <TextBlock x:Name="GpuText" FontSize="17" FontWeight="SemiBold" Foreground="White" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="How it works" Style="{StaticResource SectionTitle}" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="21">
+                        <Run Text="&#x2022; " /><Run Text="Color Optimizer uses the Windows Magnification API to draw a color layer over your whole screen." />
+                        <LineBreak />
+                        <Run Text="&#x2022; " /><Run Text="It never reads or writes game memory and never touches game files." />
+                        <LineBreak />
+                        <Run Text="&#x2022; " /><Run Text="It is not a cheat and not a virus. The full source is on GitHub." />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Before you start" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Color Optimizer changes what your screen shows — it never changes the game itself. Use Borderless or Windowed Fullscreen for the full effect." Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <CheckBox x:Name="AckCheck"
+                      Content="I understand that Color Optimizer changes my screen, not the game."
+                      Margin="2,18,0,0"
+                      Foreground="{StaticResource TextBrush}"
+                      FontSize="13.5"
+                      Checked="AckCheck_Changed"
+                      Unchecked="AckCheck_Changed" />
+
+            <Button x:Name="GetStartedButton"
+                    Content="Get started"
+                    Style="{StaticResource PrimaryButton}"
+                    Margin="0,16,0,0"
+                    IsEnabled="False"
+                    Click="GetStarted_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

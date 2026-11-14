@@ -24,17 +24,17 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore
-        run: dotnet restore src/Whiter/Whiter.csproj
+        run: dotnet restore src/ColorOptimizer/ColorOptimizer.csproj
 
       - name: Build
         # No /warnaserror yet: the codebase has never been compiled, so nullable
         # warnings are expected on the first green build. Tighten this once the
         # warning list is empty.
-        run: dotnet build src/Whiter/Whiter.csproj -c Release --no-restore
+        run: dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release --no-restore
 
       - name: Publish
         run: >
-          dotnet publish src/Whiter/Whiter.csproj
+          dotnet publish src/ColorOptimizer/ColorOptimizer.csproj
           -c Release -r win-x64 --self-contained false
           -p:PublishSingleFile=true -o dist
 
@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $hash = (Get-FileHash dist/ColorOptimizer.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "WHITER_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+          "COLOROPTIMIZER_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
           "ColorOptimizer.exe SHA-256: $hash" | Tee-Object -FilePath dist/SHA256.txt
           Write-Host "Published hash: $hash"
 
@@ -65,7 +65,7 @@ jobs:
           body: |
             Color Optimizer ${{ github.ref_name }}
 
-            SHA-256 of ColorOptimizer.exe: `${{ env.WHITER_SHA256 }}`
+            SHA-256 of ColorOptimizer.exe: `${{ env.COLOROPTIMIZER_SHA256 }}`
 
             Unsigned build. Windows will show "unknown publisher" — that is
             expected, and the hash above is how you verify what you downloaded.

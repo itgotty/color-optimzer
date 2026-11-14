@@ -51,7 +51,7 @@ removes the "screen goes black, mode rejected" path.
 | Animated background slows after inactivity | N/A | There is no animated background; nothing to slow |
 | No error box over a fullscreen game | Implemented | Status text only; unhandled exceptions are logged to `%APPDATA%\ColorOptimizer\error.log` and swallowed |
 | First-run wizard appears once | Implemented | `FirstRunCompleted` persisted |
-| Tray icon with Show/Enable/Quit | Implemented | Now uses the real `whiter.ico` instead of the generic system icon |
+| Tray icon with Show/Enable/Quit | Implemented | Now uses the real `coloroptimizer.ico` instead of the generic system icon |
 
 ## Feature 12 — Trust
 
@@ -61,7 +61,7 @@ removes the "screen goes black, mode rejected" path.
 | VirusTotal link | Implemented | Links to the upload page — **not** to a specific report, because no build exists yet |
 | GitHub repo linked | Implemented | Placeholder URL `github.com/itgotty/color-optimzer` — must be replaced with the real repo |
 | "How it works" explains all three points | Implemented | About tab |
-| No network traffic except LAN phone control | Implemented | No HTTP client anywhere in the app |
+| No network traffic | Implemented | No HTTP client anywhere in the app |
 
 ## Defects fixed during this phase
 
@@ -82,7 +82,7 @@ removes the "screen goes black, mode rejected" path.
 ## How to verify (once a compiler exists)
 
 ```powershell
-dotnet build src/Whiter/Whiter.csproj -c Release
+dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
 ```
 
 Then, in order: drag the slider and watch a photo; set 100 and confirm the

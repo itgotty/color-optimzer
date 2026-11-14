@@ -6,8 +6,8 @@ no automated test can make. Budget ~15 minutes.
 Start from a build:
 
 ```powershell
-dotnet build src/Whiter/Whiter.csproj -c Release
-src\Whiter\bin\Release\net8.0-windows\ColorOptimizer.exe
+dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
+src\ColorOptimizer\bin\Release\net8.0-windows\ColorOptimizer.exe
 ```
 
 > Run this on a **local monitor**, not through a remote-desktop or Parsec
@@ -113,21 +113,6 @@ confirm the look applies (and reverts on exit).
 **Expect:** the scene brightens immediately, and returns instantly with no
 flicker. Confirm the tint options (white / green / amber) and the strength
 slider.
-
-## 10. Phone control (Feature 9)
-
-1. Phone tab → enable the listener.
-2. Scan the QR code with the phone camera (same Wi-Fi).
-
-**Expect:** the companion page opens and shows the current values.
-
-3. Move a slider on the phone.
-
-**Expect:** the PC changes within ~100 ms.
-
-4. Turn the listener off.
-
-**Expect:** the phone disconnects and the page stops updating.
 
 ## What to report back
 

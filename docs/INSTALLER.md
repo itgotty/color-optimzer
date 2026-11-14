@@ -1,7 +1,7 @@
 # Installer
 
 The installer is an [Inno Setup](https://jrsoftware.org/isinfo.php) script:
-`installer/whiter.iss`.
+`installer/coloroptimizer.iss`.
 
 ## Why Inno Setup
 
@@ -16,10 +16,10 @@ The installer is an [Inno Setup](https://jrsoftware.org/isinfo.php) script:
 
 ```powershell
 # 1. produce the payload (works offline; no RID pack needed)
-dotnet publish src/Whiter/Whiter.csproj -c Release -o dist
+dotnet publish src/ColorOptimizer/ColorOptimizer.csproj -c Release -o dist
 
 # 2. produce the installer
-iscc installer\whiter.iss
+iscc installer\coloroptimizer.iss
 ```
 
 Output: `dist/ColorOptimizer-Setup-1.0.0.exe`

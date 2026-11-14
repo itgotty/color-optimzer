@@ -1,5 +1,7 @@
 # Verification results
 
+> **Note (v2):** phone control and the QR encoder were removed. Sections about them below are kept as history only.
+
 Recorded on the machine the code was written on, after .NET SDK **8.0.427** was
 installed.
 
@@ -11,20 +13,20 @@ installed.
 ## 1. Compilation
 
 ```
-dotnet build src/Whiter/Whiter.csproj -c Release
+dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 ```
 
 One error was found and fixed on the first attempt: `CrosshairWindow` lives in
-`Whiter.Views` and `MainWindow` was missing the `using`. Everything else
+`ColorOptimizer.Views` and `MainWindow` was missing the `using`. Everything else
 compiled as written — which is worth stating plainly, because ~3,900 lines had
 been written without a compiler and the expectation was a long fix-up session.
 
 ## 2. Automated checks — 194 passed, 2 skipped, 0 failed
 
-`dotnet run --project tests/Whiter.SmokeTests -c Release`
+`dotnet run --project tests/ColorOptimizer.SmokeTests -c Release`
 
 These are executable assertions, not a review. They cover the logic that does
 not require a human at the screen.
@@ -606,7 +608,7 @@ the matrix changed between the passing and the failing run.
 
 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/integration.ps1`
 drives the real `ColorOptimizer.exe` against a throwaway data directory
-(`WHITER_DATA_DIR`), so the user's `%APPDATA%` is never touched. 14 checks, all
+(`COLOROPTIMIZER_DATA_DIR`), so the user's `%APPDATA%` is never touched. 14 checks, all
 passing:
 
 ### Start-up with phone control and crosshair enabled
@@ -646,7 +648,7 @@ automation is no longer a code-reading claim.
 ## 4. Packaging
 
 ```
-dotnet publish src/Whiter/Whiter.csproj -c Release -o dist
+dotnet publish src/ColorOptimizer/ColorOptimizer.csproj -c Release -o dist
 ```
 
 Produces `ColorOptimizer.exe` (193,536 bytes), `ColorOptimizer.dll`, `ColorOptimizer.deps.json`,
@@ -698,7 +700,7 @@ These require a person at the machine. No claim is made about them.
 ## Reproduce
 
 ```powershell
-dotnet build src/Whiter/Whiter.csproj -c Release
-dotnet run --project tests/Whiter.SmokeTests -c Release
-dotnet publish src/Whiter/Whiter.csproj -c Release -o dist
+dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
+dotnet run --project tests/ColorOptimizer.SmokeTests -c Release
+dotnet publish src/ColorOptimizer/ColorOptimizer.csproj -c Release -o dist
 ```
