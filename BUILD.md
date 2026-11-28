@@ -26,12 +26,12 @@ or launch the built executable directly.
 ## Publish a distributable
 
 ```powershell
-dotnet publish src/ColorOptimizer/ColorOptimizer.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/new-build.ps1
 ```
 
-`--self-contained false` requires the .NET 8 Desktop Runtime on the target
-machine. For a machine that has nothing installed, drop the flag and use
-`--self-contained true`; the output grows to roughly 150 MB.
+This writes a numbered folder under `build/` containing one self-contained
+`ColorOptimizer.exe` (about 63 MB) that runs without a .NET installation. The
+first run downloads the .NET runtime packs, so it needs a network connection.
 
 ## Hash for the release notes
 

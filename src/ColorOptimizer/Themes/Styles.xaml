@@ -230,6 +230,18 @@
         </Setter>
     </Style>
 
+    <!-- Switch whose caption follows its state. Set no Content on the control
+         itself: a local value would override the triggers. -->
+    <Style x:Key="OnOffSwitchStyle" TargetType="CheckBox" BasedOn="{StaticResource SwitchStyle}">
+        <Setter Property="Content" Value="Off" />
+        <Setter Property="MinWidth" Value="80" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Content" Value="On" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ===== TextBox ===== -->
     <Style x:Key="DarkTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />

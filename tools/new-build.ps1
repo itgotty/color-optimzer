@@ -14,8 +14,7 @@
     the whole point of an archive.
 
     Each folder also gets a build-info.txt with the timestamp and the SHA-256 of
-    ColorOptimizer.dll (the file that actually contains the code; the .exe is only the
-    launcher stub in this publish mode).
+    ColorOptimizer.exe, the single self-contained file that is the whole app.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\new-build.ps1
@@ -56,7 +55,11 @@ if (Test-Path $dist) {
 }
 
 Write-Host 'Publishing...'
-& dotnet publish $project -c Release -o $dist -p:Version=$appVersion | Out-Host
+# One self-contained exe: nobody has to install .NET to run it.
+& dotnet publish $project -c Release -r win-x64 --self-contained true `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:EnableCompressionInSingleFile=true -p:DebugType=embedded `
+    -p:Version=$appVersion -o $dist | Out-Host
 
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE"
@@ -76,9 +79,9 @@ if ($LASTEXITCODE -ge 8) {
 
 # The hash identifies the code, so it is taken from the copy in the build folder
 # and compared with the one that was just published. The two must be identical.
-$dll = Join-Path $target 'ColorOptimizer.dll'
-$hash = (Get-FileHash $dll -Algorithm SHA256).Hash
-$distHash = (Get-FileHash (Join-Path $dist 'ColorOptimizer.dll') -Algorithm SHA256).Hash
+$exe = Join-Path $target 'ColorOptimizer.exe'
+$hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+$distHash = (Get-FileHash (Join-Path $dist 'ColorOptimizer.exe') -Algorithm SHA256).Hash
 if ($hash -ne $distHash) {
     throw "SHA-256 mismatch between dist and build\v${next}: $distHash vs $hash"
 }
@@ -86,11 +89,9 @@ if ($hash -ne $distHash) {
 $info = @(
     "Color Optimizer build v$next"
     "Created: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-    "ColorOptimizer.dll SHA-256: $hash"
+    "ColorOptimizer.exe SHA-256: $hash"
     ""
-    "Run ColorOptimizer.exe from this folder. The whole folder is the app:"
-    "ColorOptimizer.exe needs ColorOptimizer.dll, ColorOptimizer.deps.json, ColorOptimizer.runtimeconfig.json"
-    "and library.json beside it."
+    "ColorOptimizer.exe is the whole app. No .NET installation is needed."
 ) -join "`r`n"
 
 Set-Content -Path (Join-Path $target 'build-info.txt') -Value $info -Encoding UTF8

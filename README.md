@@ -15,15 +15,30 @@ open-source alternative to PlexusX. No account, no card, no catch.
 
 ## Download
 
-Get the latest version from the **[Releases page](https://github.com/itgotty/color-optimzer/releases/latest)**
-(`ColorOptimizer-v2.zip`).
+**[Download ColorOptimizer.exe](https://github.com/itgotty/color-optimzer/releases/latest/download/ColorOptimizer.exe)**
+(about 63 MB, Windows 10 / 11, 64-bit)
 
-1. Install the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) if you do not have it.
-2. Unzip the folder anywhere. The whole folder is the app.
-3. Run `ColorOptimizer.exe`.
+One file. Nothing to install, no .NET needed.
 
-Games must run in **Borderless / Windowed Fullscreen**; Windows does not draw the
-colour layer over exclusive fullscreen.
+## Quick start
+
+1. Run `ColorOptimizer.exe`. The build is unsigned, so Windows may show
+   "unknown publisher": choose **More info → Run anyway** if you trust the source.
+   You can compare the SHA-256 with the one on the release page first.
+2. On the **Color** tab, move **Saturation** until you like the picture.
+3. Start your game in **Borderless / Windowed Fullscreen**. Windows does not draw
+   the colour layer over exclusive fullscreen.
+4. Optional: in **Library**, select a game and save the current look for it.
+
+Only one copy runs at a time; starting it again brings the open window to the front.
+
+## Screenshots
+
+![Color tab with the Saturation and Digital Vibrance sliders](docs/images/color.png)
+
+![Crosshair tab with style, size, opacity and colour settings](docs/images/crosshair.png)
+
+![Dark Boost tab with its ban-risk warning, sliders and hold key](docs/images/dark-boost.png)
 
 ## Support
 
@@ -64,9 +79,10 @@ dotnet build src/ColorOptimizer/ColorOptimizer.csproj -c Release
 ```
 
 The executable is produced at `src/ColorOptimizer/bin/Release/net8.0-windows/ColorOptimizer.exe`.
+`tools/new-build.ps1` creates the self-contained single-file version used for releases.
 Details, publishing and troubleshooting: **[BUILD.md](BUILD.md)**.
-CI (`.github/workflows/build.yml`) builds, publishes, hashes and attaches the
-binary to a GitHub Release on any `v*` tag.
+CI (`.github/workflows/build.yml`) builds and publishes every push and keeps the
+result as a workflow artifact.
 
 Working notes and per-feature state: **[docs/STATUS.md](docs/STATUS.md)**.
 
@@ -140,6 +156,3 @@ never interrupted).
 - VirusTotal is one click away — the app never uploads anything itself.
 - The build number is shown in the sidebar (`v1.x.0 · Build N`) and matches the folder in `build\`.
 - No telemetry, no network connections, no background service.
-
-> The SHA-256 panel and the GitHub link were removed from the About tab at the
-> product owner's request.

@@ -16,6 +16,7 @@ public partial class App : Application
 {
     private ColorEffectEngine? _engine;
     private SettingsService? _settings;
+    private SingleInstance? _instance;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -25,6 +26,21 @@ public partial class App : Application
         // so unhandled UI exceptions are logged and swallowed.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+
+        // Must come before anything touches settings or the screen.
+        _instance = SingleInstance.Acquire(SettingsService.DefaultDirectory);
+
+        if (!_instance.IsFirst)
+        {
+            // This process was just started by the user, so it may hand the
+            // foreground right to the copy that is already running.
+            NativeMethods.AllowSetForegroundWindow(NativeMethods.ASFW_ANY);
+            _instance.SignalFirst();
+            Shutdown();
+            return;
+        }
+
+        _instance.Listen(() => Dispatcher.BeginInvoke(new Action(ShowRunningWindow)));
 
         _settings = new SettingsService();
         var settings = _settings.Load();
@@ -62,7 +78,12 @@ public partial class App : Application
         {
             _settings?.Dispose();
             _engine?.Dispose();
-            NvApi.Unload();
+
+            // A second copy exits before initialising anything.
+            if (_instance?.IsFirst == true)
+                NvApi.Unload();
+
+            _instance?.Dispose();
         }
         catch
         {
@@ -70,6 +91,26 @@ public partial class App : Application
         }
 
         base.OnExit(e);
+    }
+
+    /// <summary>Brings the existing window forward when the app is started again.</summary>
+    private void ShowRunningWindow()
+    {
+        if (MainWindow is MainWindow main)
+        {
+            main.ShowMainWindow();
+            return;
+        }
+
+        // The first-run wizard is still open.
+        foreach (Window window in Windows)
+        {
+            if (window.IsVisible)
+            {
+                window.Activate();
+                return;
+            }
+        }
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

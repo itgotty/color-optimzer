@@ -63,7 +63,7 @@
         <Border Grid.Column="0" Grid.Row="1" Background="{StaticResource SideBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="18,22,18,10">
-                    <TextBlock Text="Color Optimizer" FontSize="28" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Color Optimizer" FontSize="20" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
                     <TextBlock Text="Saturation to 300%" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
                     <TextBlock Text="Every Game. Free forever." FontSize="12" Foreground="{StaticResource MutedBrush}" />
                 </StackPanel>
@@ -459,7 +459,7 @@
                             <StackPanel>
                                 <Grid>
                                     <TextBlock Text="Enable Dark Boost" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                                    <CheckBox x:Name="DarkBoostEnable" Style="{StaticResource SwitchStyle}" Content="On"
+                                    <CheckBox x:Name="DarkBoostEnable" Style="{StaticResource OnOffSwitchStyle}"
                                               HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Checked="DarkBoostToggle_Changed" Unchecked="DarkBoostToggle_Changed" />
                                 </Grid>
@@ -516,7 +516,7 @@
                                         <TextBlock Text="Always on" VerticalAlignment="Center" />
                                         <TextBlock Text="Holds the boost permanently, no key needed." Style="{StaticResource HintText}" Margin="0,2,0,0" />
                                     </StackPanel>
-                                    <CheckBox x:Name="DarkBoostAlwaysOn" Style="{StaticResource SwitchStyle}" Content="On"
+                                    <CheckBox x:Name="DarkBoostAlwaysOn" Style="{StaticResource OnOffSwitchStyle}"
                                               HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Checked="DarkBoostAlwaysOn_Changed" Unchecked="DarkBoostAlwaysOn_Changed" />
                                 </Grid>
@@ -525,7 +525,7 @@
                                         <TextBlock Text="Saturation on top" VerticalAlignment="Center" />
                                         <TextBlock Text="Keeps colours saturated while the boost brightens the screen." Style="{StaticResource HintText}" Margin="0,2,0,0" />
                                     </StackPanel>
-                                    <CheckBox x:Name="DarkBoostSaturationOnTop" Style="{StaticResource SwitchStyle}" Content="On"
+                                    <CheckBox x:Name="DarkBoostSaturationOnTop" Style="{StaticResource OnOffSwitchStyle}"
                                               HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Checked="DarkBoostSaturationOnTop_Changed" Unchecked="DarkBoostSaturationOnTop_Changed" />
                                 </Grid>

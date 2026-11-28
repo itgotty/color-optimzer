@@ -764,7 +764,7 @@ public partial class MainWindow : Window
 
     private void ToggleMaximize() =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-    private void ShowMainWindow()
+    internal void ShowMainWindow()
     {
         Show();
         WindowState = WindowState.Normal;
@@ -2287,7 +2287,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            var location = typeof(MainWindow).Assembly.Location;
+            // The process image, not Assembly.Location: that is empty in a single-file exe.
+            var location = Environment.ProcessPath ?? string.Empty;
             var stamp = File.Exists(location) ? File.GetLastWriteTime(location) : DateTime.Now;
             var version = typeof(MainWindow).Assembly.GetName().Version;
 
